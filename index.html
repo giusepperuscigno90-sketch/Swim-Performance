@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Il mio nuoto</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nuoto">
+<meta name="theme-color" content="#dfe1e4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Stile: cruscotto a riquadri grigi morbidi, numeri grandi e sottili, un riquadro blu elettrico e uno lime come accenti. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#dfe1e4,#0f1012);--card:light-dark(#eceef0,#1b1d20);--card2:light-dark(#e5e7ea,#232529);
+ --ink:light-dark(#111214,#f2f3f4);--mute:light-dark(#6b7076,#9096a0);--line:light-dark(#d3d6da,#2c2f34);
+ --blue:#2340ff;--lime:#d4f24a;--hot:#ff5a36;--good:light-dark(#1f9d55,#47d17f);--track:light-dark(#d6d9dd,#2c2f34)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+.big{font-weight:400;letter-spacing:-.02em;line-height:1}
+.l{color:var(--mute);font-size:13px;display:flex;align-items:center;gap:6px}
+.card{background:var(--card);border-radius:20px;padding:16px;position:relative;overflow:hidden}
+button{font:500 15px Outfit,system-ui,sans-serif;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,label:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.fig{position:relative;min-height:150px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding-top:calc(14px + env(safe-area-inset-top))}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo i{width:38px;height:38px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.logo i::after{content:"";width:14px;height:14px;border:3px solid var(--bg);border-radius:50%;border-right-color:transparent}
+.sync{color:var(--mute);font-size:12px}
+.acts{display:flex;gap:6px}
+.ib{height:40px;padding:0 14px;border-radius:20px;background:var(--card);display:inline-flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+h1{font:400 clamp(40px,10vw,64px)/1 Outfit,sans-serif;letter-spacing:-.03em;margin:22px 0 16px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 12px;padding-top:max(8px,env(safe-area-inset-top))}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;height:40px;padding:0 13px;border-radius:20px;background:var(--card);font-size:15px}
+.tabs button[aria-selected=true]{background:var(--blue);color:#fff}
+.tabs button.res{font-weight:600;letter-spacing:.02em}
+.tabs button.res[aria-selected=false]{background:var(--lime);color:#111}
+.demo{display:none;margin:0 0 12px;background:var(--lime);color:#111;border-radius:14px;padding:8px 12px;font-size:13px}
+</style>
+<header class="wrap">
+  <div class="hd">
+    <div class="logo"><i></i><div><div style="font-weight:500">Il mio nuoto</div><div class="sync" id="upd">Nessun dato</div></div></div>
+    <div class="acts">
+      <label class="ib" tabindex="0" title="Carica garmin_data.json">↑ Carica<input id="file" type="file" accept=".json,application/json"></label>
+      <button class="ib" id="demoBtn">Demo</button>
+    </div>
+  </div>
+  <h1 id="title">Oggi</h1>
+</header>
+<nav class="wrap" aria-label="Sezioni"><div class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-t="oggi" aria-selected="true">Oggi</button>
+  <button role="tab" data-t="nuoto" aria-selected="false">Nuoto</button>
+  <button role="tab" data-t="recupero" aria-selected="false">Recupero</button>
+  <button role="tab" data-t="risultati" class="res" aria-selected="false">RISULTATI</button>
+</div></nav>
+
+<style>
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.s2{grid-column:span 2}.r2{grid-row:span 2}
+@media(max-width:820px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.s2m{grid-column:span 2}}
+.hero{background:var(--blue);color:#fff}.hero .l{color:#ffffffb3}
+.lime{background:var(--lime);color:#111}.lime .l{color:#111a}
+.kv{display:flex;flex-direction:column;gap:3px;font-size:13px}.kv span{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.val{font-size:clamp(34px,8vw,44px)}.val small{font-size:14px;margin-left:3px;color:var(--mute)}
+.hero .val small,.lime .val small{color:inherit;opacity:.7}
+.foot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px;font-size:13px;color:var(--mute)}
+.gauge{width:100%;max-width:240px;display:block;margin:6px auto 0}
+.center{text-align:center}
+.word{font-size:clamp(21px,5.4vw,30px);font-weight:400;letter-spacing:-.01em;line-height:1.1;overflow-wrap:anywhere}
+.strip{display:flex;gap:2px;height:30px;align-items:flex-end;margin-top:10px}
+.strip i{flex:1;border-radius:2px;background:#ffffff8c}
+.legend{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mute);position:absolute;right:14px;top:14px;text-align:right}
+.verdict{background:var(--card2);border-radius:20px;padding:14px 16px;font-size:15px;grid-column:span 4}@media(max-width:820px){.verdict{grid-column:span 1}}
+section[hidden]{display:none}
+section{padding-bottom:24px}
+</style>
+<main class="wrap">
+<section id="empty"><div class="card" style="padding:28px 18px;text-align:center"><div class="word" style="margin-bottom:8px">Carica i tuoi dati</div><p style="color:var(--mute);margin:0">Tocca «Carica» e scegli <b>iCloud Drive → Garmin → garmin_data.json</b>.<br>Il file resta sul telefono: l'app non lo invia da nessuna parte.</p></div></section>
+
+<section id="oggi" hidden>
+  <div class="bento">
+    <div class="card hero s2 s2m" id="lastSwim"></div>
+    <div class="card" id="cReady"></div>
+    <div class="card" id="cStatus"></div>
+    <div class="card s2 s2m" id="cBB"></div>
+    <div class="card" id="cSleep"></div>
+    <div class="card" id="cHrv"></div>
+    <div class="card" id="cRhr"></div>
+    <div class="card" id="cStress"></div>
+    <div class="card lime s2m" id="cWeek"></div>
+    <div class="card" id="cVo2"></div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+</section>
+
+<style>
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button{height:34px;padding:0 12px;border-radius:17px;background:var(--card);font-size:14px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:160px;padding-top:18px}
+.bars div{flex:1;background:var(--ink);border-radius:5px 5px 2px 2px;position:relative;min-height:2px;opacity:.85}
+.bars div.now{background:var(--blue);opacity:1}
+.bars div span{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--mute);white-space:nowrap}
+.axis{display:flex;gap:3px;font-size:11px;color:var(--mute);margin-top:4px}.axis span{flex:1;white-space:nowrap;overflow:visible}
+.zrow{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3em;gap:8px;align-items:center;margin:7px 0;font-size:14px}
+.zrow .t{background:var(--track);border-radius:6px;height:14px;overflow:hidden}.zrow .t b{display:block;height:100%;border-radius:6px}
+.sess{display:grid;gap:8px;margin-top:10px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left;background:var(--card);border-radius:16px;padding:12px 14px;min-height:58px;width:100%}
+.srow .m{color:var(--mute);font-size:13px}.srow .big{font-size:26px;white-space:nowrap}
+.srow .big small{font-size:13px;color:var(--mute)}
+.more{height:40px;padding:0 16px;border-radius:20px;background:var(--card);margin-top:8px}
+h2{font:500 20px Outfit,sans-serif;margin:18px 0 8px}
+</style>
+<section id="nuoto" hidden>
+  <div class="seg" id="segN"></div>
+  <div class="bento" id="kpiN"></div>
+  <div class="bento" style="margin-top:10px">
+    <div class="card s2 s2m"><div class="l">Volume settimanale · km</div><div class="bars" id="volBars"></div><div class="axis" id="volAx"></div></div>
+    <div class="card s2 s2m"><div class="l">Passo /100 m · tratteggio = CSS</div><div class="fig"><svg id="paceFig"></svg></div></div>
+    <div class="card s2 s2m"><div class="l">SWOLF medio · più basso è meglio</div><div class="fig"><svg id="swolfFig"></svg></div></div>
+    <div class="card s2 s2m"><div class="l">Zone cardiache in acqua</div><div id="zones" style="margin-top:8px"></div></div>
+  </div>
+  <h2>Sessioni</h2>
+  <div class="sess" id="sessList"></div>
+  <button class="more" id="moreBtn" hidden>Mostra altre</button>
+</section>
+
+<style>
+dialog{border:0;border-radius:24px;padding:0;width:min(760px,96vw);max-height:88vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+.dh{position:sticky;top:0;z-index:1;background:var(--blue);color:#fff;padding:16px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.dh .ib{background:#fff;color:#111;flex:none}
+.db{padding:12px}
+.lanes{display:flex;gap:2px;height:40px;align-items:flex-end;overflow-x:auto}
+.lanes i{flex:0 0 6px;border-radius:2px 2px 0 0}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute);margin-top:8px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:400}
+</style>
+<dialog id="dlg"><div class="dh"><div><div class="big" id="dT" style="font-size:30px"></div><div id="dS" style="font-size:13px;opacity:.8;margin-top:4px"></div></div><button class="ib" id="dClose">Chiudi</button></div><div class="db" id="dB"></div></dialog>
+
+<style>
+.slp{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:10px}
+.slp div{flex:1;height:100%;display:flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden}
+.slp b{display:block}
+</style>
+<section id="recupero" hidden>
+  <div class="seg" id="segR"></div>
+  <div class="bento">
+    <div class="card s2 s2m"><div class="l">HRV notturna · ms · fascia = equilibrio</div><div class="fig"><svg id="hrvFig"></svg></div></div>
+    <div class="card s2 s2m"><div class="l">Frequenza a riposo · bpm</div><div class="fig"><svg id="rhrFig"></svg></div></div>
+    <div class="card s2 s2m"><div class="l">Sonno · ultime 21 notti</div><div class="leg"><span><i style="background:#2340ff"></i>Profondo</span><span><i style="background:#8a9bff"></i>Leggero</span><span><i style="background:#d4f24a"></i>REM</span><span><i style="background:#ff5a36"></i>Sveglio</span></div><div class="slp" id="sleep"></div></div>
+    <div class="card s2 s2m"><div class="l">Body Battery · max e min</div><div class="fig"><svg id="bbFig"></svg></div></div>
+    <div class="card s2 s2m"><div class="l"><span style="color:var(--hot)">●</span> carico acuto <span style="color:var(--blue)">●</span> cronico</div><div class="fig"><svg id="loadFig"></svg></div><div class="foot" id="loadFoot"></div></div>
+    <div class="card s2 s2m"><div class="l">Equilibrio del carico · 4 settimane</div><div id="bal" style="margin-top:8px"></div><div class="foot" id="balFoot"></div></div>
+  </div>
+  <h2>Altre attività</h2>
+  <div class="card" style="padding:6px 10px"><div class="scroll"><table id="other"></table></div></div>
+</section>
+
+<style>
+.pbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pb{background:var(--card);border-radius:18px;padding:14px;text-align:left;width:100%}
+.pb .big{font-size:30px;margin:6px 0 2px}.pb .m{font-size:12px;color:var(--mute)}
+.pb.on{background:var(--ink);color:var(--bg)}.pb.on .m,.pb.on .l{color:var(--bg);opacity:.7}
+.chip{display:inline-block;background:var(--lime);color:#111;border-radius:8px;padding:1px 7px;font-size:12px;font-weight:500}
+form.add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+form.add label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+form.add input,form.add select{font:16px Outfit,system-ui,sans-serif;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:0 10px;width:100%}
+form.add .full{grid-column:span 2}
+.btn{height:44px;padding:0 18px;border-radius:22px;background:var(--blue);color:#fff}
+.del{color:var(--hot);font-size:13px;padding:4px 8px}
+</style>
+<section id="risultati" hidden>
+  <div class="bento">
+    <div class="card lime s2 s2m" id="resHero"></div>
+    <div class="card s2 s2m" id="resSrc"></div>
+  </div>
+  <h2>Record personali</h2>
+  <div class="seg" id="segV"></div>
+  <div class="pbs" id="pbs"></div>
+  <div class="card" style="margin-top:10px"><div class="l" id="progT">Progressione</div><div class="fig" style="min-height:190px"><svg id="progFig"></svg></div></div>
+  <h2>Tutte le gare</h2>
+  <div class="sess" id="resTab"></div>
+  <h2>Aggiungi un risultato</h2>
+  <form class="add card" id="addForm">
+    <label>Data<input type="date" name="data" required></label>
+    <label>Vasca<select name="vasca"><option value="25">25 m</option><option value="50">50 m</option></select></label>
+    <label>Distanza<select name="dist"><option>50</option><option>100</option><option>200</option><option>400</option><option>800</option><option>1500</option></select></label>
+    <label>Stile<select name="stile"><option>Stile Libero</option><option>Dorso</option><option>Rana</option><option>Farfalla</option><option>Misti</option></select></label>
+    <label>Tempo<input name="tempo" placeholder="1'05.32" inputmode="decimal" required></label>
+    <label>Posizione<input name="pos" inputmode="numeric" placeholder="es. 3"></label>
+    <label class="full">Manifestazione<input name="gara" placeholder="es. Trofeo Master Bassano"></label>
+    <div class="full" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span id="addMsg" style="font-size:13px;color:var(--mute)"></span><button class="btn" type="submit">Salva</button></div>
+  </form>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[y,m,d]=String(s).slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmtD=s=>pd(s).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
+const mmss=s=>{if(s==null||!isFinite(s))return'–';s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const swimT=s=>{if(s==null||!isFinite(s))return'–';const m=Math.floor(s/60),r=(s-m*60).toFixed(2).padStart(5,'0');return m?`${m}'${r}`:r.replace(/^0/,'')};
+const parseT=t=>{t=String(t).trim().replace(',','.').replace(/[″"]/g,'');const m=t.match(/^(?:(\d+)['′:])?(\d{1,2}(?:\.\d+)?)$/);return m?(+(m[1]||0))*60+ +m[2]:null};
+const pick=(o,...k)=>{for(const n of k)if(o&&o[n]!=null)return o[n];return null};
+const avg=a=>{a=a.filter(v=>v!=null&&isFinite(v));return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+const r1=v=>v==null?'–':(Math.round(v*10)/10).toLocaleString('it-IT');
+const STROKE={FREESTYLE:['Stile libero','#2340ff'],BACKSTROKE:['Dorso','#1f9d55'],BREASTSTROKE:['Rana','#e6b400'],BUTTERFLY:['Farfalla','#ff5a36'],IM:['Misti','#9b6fe0'],MIXED:['Misti','#9b6fe0'],DRILL:['Esercizi','#9096a0']};
+const strokeOf=k=>STROKE[String(k||'').toUpperCase()]||[k?String(k).toLowerCase():'–','#9096a0'];
+const STATUS={PRODUCTIVE:'Produttivo',MAINTAINING:'Mantenimento',RECOVERY:'Recupero',UNPRODUCTIVE:'Improduttivo',DETRAINING:'Calo di forma',OVERREACHING:'Sovraccarico',PEAKING:'Picco di forma',STRAINED:'Sotto sforzo',NO_STATUS:'Nessuno stato'};
+const statusIt=s=>{if(!s)return null;const k=Object.keys(STATUS).sort((a,b)=>b.length-a.length).find(k=>String(s).toUpperCase().startsWith(k));return k?STATUS[k]:String(s).replace(/_/g,' ').toLowerCase()};
+const balIt=s=>{if(!s)return'';const u=String(s).toUpperCase(),t=u.includes('ANAEROBIC')?'anaerobico':u.includes('AEROBIC_HIGH')?'aerobico alto':u.includes('AEROBIC_LOW')?'aerobico basso':'';return u.startsWith('BALANCED')?'Carico bilanciato':u.includes('SHORTAGE')?`Manca lavoro ${t}`:u.includes('FOCUS')?`Focus ${t}`:String(s).replace(/_/g,' ').toLowerCase()};
+const HRVS={BALANCED:'Bilanciata',UNBALANCED:'Sbilanciata',LOW:'Bassa',POOR:'Scarsa'};
+let D=null,MAN=[],swimWeeks=12,recDays=30,shown=8,vasca='25',selEv=null,tab='oggi';
+
+/* ---------- archivio sul telefono ---------- */
+const store={
+  db:()=>new Promise((ok,ko)=>{try{const r=indexedDB.open('nuoto',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}),
+  async set(k,v){try{const d=await this.db();d.transaction('k','readwrite').objectStore('k').put(v,k)}catch(e){}},
+  async get(k){try{const d=await this.db();return await new Promise(ok=>{const r=d.transaction('k').objectStore('k').get(k);r.onsuccess=()=>ok(r.result??null);r.onerror=()=>ok(null)})}catch(e){return null}}
+};
+
+/* ---------- schede ---------- */
+const TITLES={oggi:'Oggi',nuoto:'Nuoto',recupero:'Recupero',risultati:'Risultati'};
+function show(t){if(!TITLES[t])t='oggi';tab=t;$('title').textContent=TITLES[t];
+  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===t);
+  if(!D){$('empty').hidden=false;for(const id in TITLES)$(id).hidden=true;if(t==='risultati'){$('empty').hidden=true;$('risultati').hidden=false;renderResults()}return}
+  $('empty').hidden=true;for(const id in TITLES)$(id).hidden=id!==t;
+  ({oggi:renderToday,nuoto:()=>{renderSwim();renderSessions()},recupero:renderRecovery,risultati:renderResults})[t]();
+  if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);window.scrollTo(0,0);}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- caricamento ---------- */
+function load(obj,demo){
+  if(!obj||!obj.giorni||!obj.attivita){$('upd').textContent='File non riconosciuto';return}
+  D=obj;$('demoNote')?.remove();if(demo){const n=document.createElement('div');n.className='demo';n.id='demoNote';n.style.display='block';n.textContent='Dati di esempio inventati. Tocca «Carica» per vedere i tuoi.';$('title').after(n)}
+  else store.set('dati',obj);
+  const up=D.aggiornato?new Date(D.aggiornato):null;
+  $('upd').textContent=up?`Sincronizzato ${up.toLocaleDateString('it-IT',{day:'numeric',month:'short'})} alle ${up.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`:'';
+  show(tab);
+}
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{load(JSON.parse(r.result),false)}catch(err){$('upd').textContent='File non leggibile'}};r.readAsText(f);e.target.value=''});
+$('demoBtn').onclick=()=>load(demoData(),true);
+document.querySelector('label.ib').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+
+/* ---------- grafici ---------- */
+function line(svg,series,o={}){
+  const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+    const P={l:34,r:6,t:8,b:22},all=series.flatMap(s=>s.pts.map(p=>p.y)).concat(o.extra||[]).filter(v=>v!=null);
+    if(!all.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".45" font-size="14">Nessun dato nel periodo</text>`;return}
+    let lo=Math.min(...all),hi=Math.max(...all);if(o.band)for(const b of o.band){lo=Math.min(lo,b.lo);hi=Math.max(hi,b.hi)}
+    const pad=(hi-lo)*.12||1;lo-=pad;hi+=pad;if(o.lo!=null)lo=Math.max(lo,o.lo);if(o.hi!=null)hi=Math.min(hi,o.hi);
+    const X=t=>P.l+(t-o.x0)/(o.x1-o.x0||1)*(W-P.l-P.r),Y=v=>{const f=(v-lo)/(hi-lo);return o.invert?P.t+f*(H-P.t-P.b):H-P.b-f*(H-P.t-P.b)};
+    const fy=o.fmt||(x=>Math.abs(hi-lo)>8?Math.round(x):r1(x));let g='';
+    for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3,y=Y(v);g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".08"/><text x="${P.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".5">${esc(fy(v))}</text>`}
+    const nt=W<420?3:5;for(let i=0;i<nt;i++){const t=o.x0+(o.x1-o.x0)*i/(nt-1);g+=`<text x="${X(t)}" y="${H-5}" text-anchor="${i==0?'start':i==nt-1?'end':'middle'}" font-size="11" fill="currentColor" opacity=".5">${esc(new Date(t).toLocaleDateString('it-IT',o.years?{month:'short',year:'2-digit'}:{day:'numeric',month:'short'}))}</text>`}
+    if(o.band&&o.band.length>1){const top=o.band.map(b=>`${X(b.t)},${Y(b.hi)}`),bot=o.band.slice().reverse().map(b=>`${X(b.t)},${Y(b.lo)}`);g+=`<polygon points="${top.concat(bot).join(' ')}" fill="var(--lime)" opacity=".35"/>`}
+    if(o.hline!=null)g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(o.hline)}" y2="${Y(o.hline)}" stroke="var(--hot)" stroke-dasharray="5 4"/>`;
+    series.forEach((s,si)=>{const pts=s.pts.filter(p=>p.y!=null);if(!pts.length)return;const pl=pts.map(p=>X(p.t)+','+Y(p.y)).join(' ');
+      if(s.area){const id='g'+Math.random().toString(36).slice(2,7);g+=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.c}" stop-opacity=".35"/><stop offset="1" stop-color="${s.c}" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#${id})" points="${X(pts[0].t)},${H-P.b} ${pl} ${X(pts[pts.length-1].t)},${H-P.b}"/>`}
+      g+=`<polyline fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" points="${pl}"/>`;
+      if(s.dots)g+=pts.map(p=>`<circle cx="${X(p.t)}" cy="${Y(p.y)}" r="${p.big?5:3}" fill="${p.big?'var(--lime)':s.c}" stroke="${p.big?'#111':'none'}"/>`).join('')});
+    svg.innerHTML=g};
+  svg._d=draw;if(!svg._ro){svg._ro=new ResizeObserver(()=>svg._d());svg._ro.observe(svg)}draw();
+}
+function gauge(v,max,label){const f=v==null?0:Math.max(0,Math.min(1,v/max)),R=80,cx=100,cy=96,arc=(a0,a1)=>{const p=a=>[cx-R*Math.cos(a*Math.PI),cy-R*Math.sin(a*Math.PI)];const[x0,y0]=p(a0),[x1,y1]=p(a1);return`M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}`};
+  let s=`<svg class="gauge" viewBox="0 0 200 110"><path d="${arc(0,1)}" fill="none" stroke="var(--track)" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 4"/>`;
+  if(v!=null){s+=`<path d="${arc(0,f)}" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" opacity=".85"/>`;const a=f*Math.PI;s+=`<circle cx="${cx-R*Math.cos(a)}" cy="${cy-R*Math.sin(a)}" r="8" fill="var(--lime)" stroke="var(--card)" stroke-width="3"/>`}
+  return s+`<text x="100" y="92" text-anchor="middle" font-size="36" fill="currentColor" font-family="Outfit,system-ui,sans-serif">${v==null?'–':esc(Math.round(v))}</text><text x="100" y="56" text-anchor="middle" font-size="11" fill="currentColor" opacity=".55" font-family="Outfit,system-ui,sans-serif">${esc(label||'')}</text></svg>`}
+function spark(arr,c){const p=arr.filter(v=>v!=null);if(p.length<2)return'';const lo=Math.min(...p),hi=Math.max(...p),n=arr.length;
+  const pts=arr.map((v,i)=>v==null?null:`${i/(n-1)*200},${50-((v-lo)/(hi-lo||1))*42}`).filter(Boolean).join(' ');
+  return`<svg viewBox="0 0 200 54" preserveAspectRatio="none" style="width:100%;height:54px;display:block;margin-top:8px"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+
+/* ---------- dati comuni ---------- */
+const days=()=>Object.keys(D.giorni).sort();
+const swims=()=>Object.values(D.attivita).filter(a=>a.nuoto&&a.distanza_m>0).sort((a,b)=>String(b.inizio).localeCompare(String(a.inizio)));
+const pace100=a=>{const t=a.durata_movimento_s||a.durata_s;return a.distanza_m?t/a.distanza_m*100:null};
+function lastVal(k){const ks=days();for(let i=ks.length-1;i>=0;i--)if(D.giorni[ks[i]][k]!=null)return D.giorni[ks[i]][k];return null}
+const last=n=>days().slice(-n).map(k=>D.giorni[k]);
+
+/* ---------- OGGI ---------- */
+function renderToday(){
+  const ks=days(),k=ks[ks.length-1],T=D.giorni[k]||{},wk=last(7);
+  const s=swims()[0];
+  if(s){const L=(s.frazioni||[]).flatMap(f=>f.vasche||[]).map(l=>pick(l,'duration')).filter(Boolean),mx=Math.max(...L,1),mn=Math.min(...L,mx);
+    $('lastSwim').innerHTML=`<div class="l">◎ Ultima nuotata · ${esc(pd(s.inizio).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'short'}))}</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:10px"><div class="kv"><span>⏱ ${mmss(s.durata_movimento_s||s.durata_s)}</span><span>◷ ${mmss(pace100(s))} /100 m</span>${s.swolf?`<span>≋ SWOLF ${esc(r1(s.swolf))}</span>`:''}${s.fc_media?`<span>♥ ${esc(s.fc_media)} bpm</span>`:''}</div>
+    <div class="big val" style="font-size:clamp(44px,12vw,60px)">${(s.distanza_m/1000).toFixed(2).replace('.',',')}<small>km</small></div></div>
+    ${L.length?`<div class="strip">${L.map(t=>`<i style="height:${30-((t-mn)/(mx-mn||1))*22}px"></i>`).join('')}</div>`:''}`;
+    $('lastSwim').onclick=()=>openSwim(s);$('lastSwim').style.cursor='pointer'}
+  else $('lastSwim').innerHTML='<div class="l">Ultima nuotata</div><div class="word" style="margin-top:14px">Nessuna nuotata</div>';
+  const lv={HIGH:'Alta',MODERATE:'Moderata',LOW:'Bassa',POOR:'Scarsa',PRIME:'Ottimale'}[T.prontezza_livello]||'';
+  $('cReady').innerHTML=`<div class="l">⚡ Prontezza</div>${gauge(T.prontezza,100,lv)}<div class="foot"><span>${T.recupero_ore?'recupero '+esc(r1(T.recupero_ore))+' h':''}</span></div>`;
+  const st=statusIt(T.stato_allenamento||lastVal('stato_allenamento'));
+  $('cStatus').innerHTML=`<div class="l">◆ Stato allenamento</div><div class="word" style="margin:22px 0 8px">${esc(st||'–')}</div><div class="foot"><span>${esc(balIt(lastVal('bilancio_carico')))}</span></div>`;
+  const bb=last(14);
+  $('cBB').innerHTML=`<div class="l">⚡ Body Battery</div><div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><div class="big val">${T.bb_max??'–'}<small>max</small></div><div class="kv" style="text-align:right"><span style="color:var(--good)">+${esc(T.bb_caricata??'–')} caricata</span><span style="color:var(--hot)">−${esc(T.bb_consumata??'–')} consumata</span></div></div>${spark(bb.map(g=>g.bb_max),'var(--blue)')}<div class="foot"><span>ultimi 14 giorni</span><span>minimo oggi ${esc(T.bb_min??'–')}</span></div>`;
+  const sl=T.sonno_s;
+  $('cSleep').innerHTML=`<div class="l">☾ Sonno</div><div class="big val" style="margin-top:14px">${T.sonno_punteggio??'–'}</div><div class="foot"><span>punteggio</span><span>${sl?mmss(sl).replace(/:\d\d$/,'').replace(':','h ')+'m':''}</span></div>${sleepMini(T)}`;
+  const hv=HRVS[T.hrv_stato]||'–';
+  $('cHrv').innerHTML=`<div class="l">∿ HRV</div><div class="word" style="margin:16px 0 4px">${esc(hv)}</div><div class="foot"><span>${T.hrv_notte??'–'} ms stanotte</span></div>${spark(last(14).map(g=>g.hrv_notte),'var(--blue)')}`;
+  const ra=avg(wk.slice(0,-1).map(g=>g.fc_riposo)),dr=T.fc_riposo!=null&&ra!=null?T.fc_riposo-ra:null;
+  $('cRhr').innerHTML=`<div class="l">♥ FC a riposo</div><div class="big val" style="margin-top:14px">${T.fc_riposo??'–'}<small>bpm</small></div><div class="foot"><span style="color:${dr>0.5?'var(--hot)':'var(--good)'}">${dr==null?'':(dr>0?'+':'')+r1(dr)+' sulla media'}</span></div>${spark(last(14).map(g=>g.fc_riposo),'var(--hot)')}`;
+  $('cStress').innerHTML=`<div class="l">◌ Stress</div>${gauge(T.stress_medio,100,T.stress_medio==null?'':T.stress_medio<26?'Riposo':T.stress_medio<51?'Basso':T.stress_medio<76?'Medio':'Alto')}`;
+  const mon=new Date();mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+  const W=swims().filter(a=>pd(a.inizio)>=mon),wm=W.reduce((x,a)=>x+a.distanza_m,0);
+  const prevW=swims().filter(a=>pd(a.inizio)>=addD(mon,-28)&&pd(a.inizio)<mon).reduce((x,a)=>x+a.distanza_m,0)/4;
+  $('cWeek').innerHTML=`<div class="l">≋ Questa settimana</div><div class="kv" style="margin-top:8px"><span>${W.length} session${W.length===1?'e':'i'}</span><span>media 4 sett. ${r1(prevW/1000)} km</span></div><div class="big val" style="margin-top:10px">${r1(wm/1000)}<small>km</small></div>`;
+  const vo=lastVal('vo2max');
+  $('cVo2').innerHTML=`<div class="l">▲ VO₂ max</div><div class="big val" style="margin-top:14px">${vo!=null?Math.round(vo):'–'}</div><div class="foot"><span>${vo==null?'non disponibile':''}</span></div>`;
+  let v=[];const sc=T.prontezza;
+  if(sc!=null)v.push(sc>=75?'Pronto per una seduta intensa: è il giorno per serie veloci o test.':sc>=50?'Va bene un allenamento normale.':sc>=25?'Meglio tecnica o aerobico leggero.':'Oggi conviene recuperare.');
+  if(T.hrv_stato&&T.hrv_stato!=='BALANCED')v.push('HRV fuori equilibrio: occhio al recupero.');
+  $('verdict').textContent=v.join(' ')||'Carica dati recenti per il consiglio del giorno.';
+}
+function sleepMini(T){const t=(T.sonno_profondo_s||0)+(T.sonno_leggero_s||0)+(T.sonno_rem_s||0)+(T.sonno_sveglio_s||0);if(!t)return'';
+  const p=v=>(v||0)/t*100;return`<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:10px"><b style="width:${p(T.sonno_profondo_s)}%;background:#2340ff"></b><b style="width:${p(T.sonno_leggero_s)}%;background:#8a9bff"></b><b style="width:${p(T.sonno_rem_s)}%;background:#d4f24a"></b><b style="width:${p(T.sonno_sveglio_s)}%;background:#ff5a36"></b></div>`}
+
+/* ---------- NUOTO ---------- */
+function seg(el,opts,cur,cb){$(el).innerHTML=opts.map(([v,l])=>`<button class="${String(v)===String(cur)?'on':''}" data-v="${v}">${l}</button>`).join('');$(el).onclick=e=>{const b=e.target.closest('button');if(b)cb(b.dataset.v)}}
+function renderSwim(){
+  seg('segN',[[4,'4 sett.'],[12,'12 sett.'],[26,'6 mesi'],[52,'1 anno']],swimWeeks,v=>{swimWeeks=+v;renderSwim()});
+  const now=new Date(),mon=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+  const start=addD(mon(now),-7*(swimWeeks-1)),S=swims().filter(a=>pd(a.inizio)>=start);
+  const wk=Array.from({length:swimWeeks},(_,i)=>({d:addD(start,7*i),m:0}));
+  for(const a of S){const i=Math.round((mon(pd(a.inizio))-start)/(7*864e5));if(wk[i])wk[i].m+=a.distanza_m}
+  const mx=Math.max(...wk.map(w=>w.m),1);
+  $('volBars').innerHTML=wk.map((w,i)=>`<div class="${i==wk.length-1?'now':''}" style="height:${w.m/mx*100}%">${swimWeeks<=12&&w.m?`<span>${r1(w.m/1000)}</span>`:''}</div>`).join('');
+  const step=Math.ceil(swimWeeks/4);$('volAx').innerHTML=wk.map((w,i)=>`<span>${i%step==0?esc(w.d.toLocaleDateString('it-IT',{day:'numeric',month:'short'})):''}</span>`).join('');
+  const tot=S.reduce((x,a)=>x+a.distanza_m,0),tm=S.reduce((x,a)=>x+(a.durata_movimento_s||a.durata_s||0),0);
+  const css=(D.css||[]).slice(-1)[0],cssP=css&&css.mps?100/css.mps:null;
+  const K=[['Distanza',r1(tot/1000),'km',1],['Sessioni',S.length,''],['Passo medio',mmss(tot?tm/tot*100:null),'/100'],['SWOLF',r1(avg(S.map(a=>a.swolf))),''],['CSS',cssP?mmss(cssP):'–',cssP?'/100':'']];
+  $('kpiN').innerHTML=K.map(([l,v,u,h])=>`<div class="card ${h?'hero s2 s2m':''}"><div class="l">${l}</div><div class="big val" style="margin-top:10px">${esc(v)}<small>${u}</small></div></div>`).join('');
+  const pts=S.slice().reverse(),x0=+start,x1=+now;
+  line($('paceFig'),[{pts:pts.map(a=>({t:+pd(a.inizio),y:pace100(a)})),c:'var(--blue)',dots:true}],{x0,x1,invert:true,fmt:mmss,hline:cssP,extra:cssP?[cssP]:[]});
+  line($('swolfFig'),[{pts:pts.map(a=>({t:+pd(a.inizio),y:a.swolf})),c:'var(--ink)',dots:true}],{x0,x1});
+  const z=[0,0,0,0,0];for(const a of S)(a.zone_fc_s||[]).forEach((v,i)=>z[i]+=v||0);const zt=z.reduce((a,b)=>a+b,0),zc=['#9096a0','#8a9bff','#2340ff','#d4f24a','#ff5a36'];
+  $('zones').innerHTML=zt?z.map((v,i)=>`<div class="zrow"><span>Zona ${i+1}</span><div class="t"><b style="width:${v/zt*100}%;background:${zc[i]}"></b></div><span style="text-align:right">${Math.round(v/zt*100)}%</span></div>`).join(''):'<p class="l">Nessun dato cardio in acqua</p>';
+}
+function renderSessions(){const S=swims();
+  $('sessList').innerHTML=S.slice(0,shown).map(a=>`<button class="srow" data-id="${esc(a.id)}"><div><div>${esc(a.nome||'Nuoto')}</div><div class="m">${esc(pd(a.inizio).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}))} · ${mmss(pace100(a))}/100${a.swolf?' · SWOLF '+esc(r1(a.swolf)):''}</div></div><span class="big">${Math.round(a.distanza_m).toLocaleString('it-IT')}<small> m</small></span></button>`).join('')||'<p class="l">Nessuna sessione</p>';
+  $('moreBtn').hidden=S.length<=shown}
+$('moreBtn').onclick=()=>{shown+=10;renderSessions()};
+$('sessList').addEventListener('click',e=>{const b=e.target.closest('.srow');if(b)openSwim(D.attivita[b.dataset.id])});
+$('dClose').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+function openSwim(a){if(!a)return;
+  $('dT').textContent=`${Math.round(a.distanza_m).toLocaleString('it-IT')} m · ${mmss(pace100(a))}/100`;
+  $('dS').textContent=`${pd(a.inizio).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}${a.vasca_m?' · vasca '+r1(a.vasca_m)+' m':''} · ${mmss(a.durata_s)} totali`;
+  const F=a.frazioni||[],L=[];for(const f of F){const ls=f.vasche||[];if(ls.length)ls.forEach(l=>L.push(l));else if(!(pick(f,'distance')>0))L.push({rest:1})}
+  const ld=L.filter(l=>!l.rest).map(l=>pick(l,'duration')).filter(Boolean),mx=Math.max(...ld,1),mn=Math.min(...ld,mx),used=new Map();
+  const lanes=L.map(l=>{if(l.rest)return'<i style="flex-basis:8px"></i>';const[st,c]=strokeOf(pick(l,'swimStroke'));used.set(st,c);const t=pick(l,'duration');return`<i style="background:${c};height:${38-((t-mn)/(mx-mn||1))*28}px"></i>`}).join('');
+  const kp=[['FC media',a.fc_media,'bpm'],['SWOLF',a.swolf!=null?r1(a.swolf):null,''],['Bracciate/vasca',a.bracciate_vasca!=null?r1(a.bracciate_vasca):null,''],['Frequenza',a.frequenza_bracciata!=null?Math.round(a.frequenza_bracciata):null,'spm'],['Effetto aerobico',a.te_aerobico!=null?r1(a.te_aerobico):null,''],['Carico',a.carico!=null?Math.round(a.carico):null,'']].filter(k=>k[1]!=null);
+  const rows=F.map(f=>{const d=pick(f,'distance')||0,t=pick(f,'duration','movingDuration'),ls=f.vasche||[];
+    if(!(d>0))return`<tr style="color:var(--mute)"><td>Riposo</td><td></td><td>${mmss(t)}</td><td></td><td></td><td></td><td></td></tr>`;
+    const st=pick(f,'swimStroke')||(ls[0]&&ls[0].swimStroke),sw=pick(f,'averageSWOLF','averageSwolf')??avg(ls.map(l=>pick(l,'averageSwolf','averageSWOLF')));
+    const br=pick(f,'totalNumberOfStrokes')??(ls.length?ls.reduce((x,l)=>x+(pick(l,'totalNumberOfStrokes')||0),0):null);
+    return`<tr><td>${esc(strokeOf(st)[0])}</td><td>${Math.round(d)} m</td><td>${mmss(t)}</td><td>${mmss(t/d*100)}</td><td>${sw!=null?esc(r1(sw)):'–'}</td><td>${br??'–'}</td><td>${pick(f,'averageHR')??'–'}</td></tr>`}).join('');
+  $('dB').innerHTML=`<div class="bento">${kp.map(([l,v,u])=>`<div class="card"><div class="l">${l}</div><div class="big" style="font-size:30px;margin-top:6px">${esc(v)}<small style="font-size:13px;color:var(--mute)"> ${u}</small></div></div>`).join('')}</div>`+
+   (L.length?`<div class="card" style="margin-top:10px"><div class="l">Vasca per vasca · barre alte = vasche veloci</div><div class="lanes" style="margin-top:10px">${lanes}</div><div class="leg">${[...used].map(([s,c])=>`<span><i style="background:${c}"></i>${esc(s)}</span>`).join('')}</div></div>`:'')+
+   (rows?`<div class="card" style="margin-top:10px;padding:6px 10px"><div class="scroll"><table><thead><tr><th>Frazione</th><th>Dist.</th><th>Tempo</th><th>/100</th><th>SWOLF</th><th>Bracc.</th><th>FC</th></tr></thead><tbody>${rows}</tbody></table></div></div>`:'<p class="l">Dettaglio vasche non disponibile</p>');
+  $('dlg').showModal()}
+
+/* ---------- RECUPERO ---------- */
+function renderRecovery(){
+  seg('segR',[[14,'2 sett.'],[30,'30 giorni'],[90,'90 giorni'],[180,'6 mesi']],recDays,v=>{recDays=+v;renderRecovery()});
+  const x0=+addD(new Date(),-recDays),x1=Date.now(),G=days().filter(k=>+pd(k)>=x0).map(k=>({t:+pd(k),...D.giorni[k]}));
+  line($('hrvFig'),[{pts:G.map(g=>({t:g.t,y:g.hrv_notte})),c:'var(--blue)',dots:recDays<=30}],{x0,x1,band:G.filter(g=>g.hrv_base_min!=null).map(g=>({t:g.t,lo:g.hrv_base_min,hi:g.hrv_base_max}))});
+  line($('rhrFig'),[{pts:G.map(g=>({t:g.t,y:g.fc_riposo})),c:'var(--hot)',area:1}],{x0,x1});
+  line($('bbFig'),[{pts:G.map(g=>({t:g.t,y:g.bb_max})),c:'var(--blue)',area:1},{pts:G.map(g=>({t:g.t,y:g.bb_min})),c:'var(--mute)'}],{x0,x1,lo:0,hi:100});
+  const N=last(21),smx=Math.max(...N.map(g=>(g.sonno_s||0)+(g.sonno_sveglio_s||0)),1);
+  $('sleep').innerHTML=N.map(g=>{const p=v=>(v||0)/smx*100;return`<div><b style="height:${p(g.sonno_profondo_s)}%;background:#2340ff"></b><b style="height:${p(g.sonno_leggero_s)}%;background:#8a9bff"></b><b style="height:${p(g.sonno_rem_s)}%;background:#d4f24a"></b><b style="height:${p(g.sonno_sveglio_s)}%;background:#ff5a36"></b></div>`}).join('');
+  const LG=days().slice(-Math.max(recDays,60)).map(k=>({t:+pd(k),...D.giorni[k]}));
+  line($('loadFig'),[{pts:LG.map(g=>({t:g.t,y:g.carico_cronico})),c:'var(--blue)'},{pts:LG.map(g=>({t:g.t,y:g.carico_acuto})),c:'var(--hot)'}],{x0:LG.length?LG[0].t:x0,x1});
+  const ac=lastVal('carico_acuto'),cr=lastVal('carico_cronico');$('loadFoot').innerHTML=`<span>${esc(statusIt(lastVal('stato_allenamento'))||'')}</span><span>${ac&&cr?'acuto/cronico '+(ac/cr).toFixed(2).replace('.',','):''}</span>`;
+  const B=[['Aerobico basso',lastVal('carico_aerobico_basso'),'#8a9bff'],['Aerobico alto',lastVal('carico_aerobico_alto'),'#2340ff'],['Anaerobico',lastVal('carico_anaerobico'),'#d4f24a']],bm=Math.max(...B.map(b=>b[1]||0),1);
+  $('bal').innerHTML=B.some(b=>b[1]!=null)?B.map(([l,v,c])=>`<div class="zrow" style="grid-template-columns:8em minmax(0,1fr) 3em"><span>${l}</span><div class="t" style="height:20px"><b style="width:${(v||0)/bm*100}%;background:${c}"></b></div><span style="text-align:right">${v!=null?Math.round(v):'–'}</span></div>`).join(''):'<p class="l">Non disponibile per il tuo orologio</p>';
+  $('balFoot').innerHTML=`<span>${esc(balIt(lastVal('bilancio_carico')))}</span>`;
+  const O=Object.values(D.attivita).filter(a=>!a.nuoto).sort((a,b)=>String(b.inizio).localeCompare(String(a.inizio))).slice(0,12);
+  $('other').innerHTML=O.length?`<thead><tr><th>Attività</th><th>Data</th><th>Durata</th><th>Km</th><th>FC</th></tr></thead><tbody>${O.map(a=>`<tr><td>${esc(a.nome||a.tipo)}</td><td>${esc(fmtD(a.inizio))}</td><td>${mmss(a.durata_s)}</td><td>${a.distanza_m?r1(a.distanza_m/1000):'–'}</td><td>${a.fc_media??'–'}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td>Nessun\'altra attività</td></tr></tbody>';
+}
+
+/* ---------- RISULTATI ---------- */
+const evKey=r=>`${r.distanza} ${r.stile}`;
+const allRes=()=>[...((D&&D.risultati)||[]).map(r=>({...r,src:'FIN'})),...MAN.map(r=>({...r,src:'manuale'}))].map(r=>({...r,sec:r.tempo_s??parseT(r.tempo)})).filter(r=>r.sec).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+const season=d=>{const x=pd(d),y=x.getMonth()>=9?x.getFullYear():x.getFullYear()-1;return`${y}/${String(y+1).slice(2)}`};
+const ORDER=['Stile Libero','Dorso','Rana','Farfalla','Misti'];
+function renderResults(){
+  const R=allRes(),V=R.filter(r=>String(r.vasca)===vasca);
+  const pbs={};for(const r of V){const k=evKey(r);if(!pbs[k]||r.sec<pbs[k].sec)pbs[k]=r}
+  for(const r of ((D&&D.pb_fin)||[]).filter(r=>String(r.vasca)===vasca)){const k=evKey(r);if(!pbs[k]||r.tempo_s<pbs[k].sec-.001)pbs[k]={...r,sec:r.tempo_s,staffetta:1}}
+  const keys=Object.keys(pbs).sort((a,b)=>{const[da,...sa]=a.split(' '),[db,...sb]=b.split(' ');return ORDER.indexOf(sa.join(' '))-ORDER.indexOf(sb.join(' '))||da-db});
+  if(!selEv||!pbs[selEv])selEv=keys[0]||null;
+  const lastR=R[0],ss=lastR?season(lastR.data):null,inS=R.filter(r=>season(r.data)===ss);
+  const newPB=R.filter(r=>{const same=R.filter(x=>evKey(x)===evKey(r)&&String(x.vasca)===String(r.vasca)&&x.data<r.data);return same.length&&r.sec<Math.min(...same.map(x=>x.sec))});
+  $('resHero').innerHTML=lastR?`<div class="l">🏁 Ultima gara · ${esc(fmtD(lastR.data))}</div><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:10px"><div class="kv"><span>${esc(lastR.distanza)} ${esc(lastR.stile)} · vasca ${esc(lastR.vasca)}</span>${lastR.posizione?`<span>${esc(lastR.posizione)}° ${lastR.partecipanti_categoria?'su '+esc(lastR.partecipanti_categoria)+' ':''}${lastR.categoria?'in '+esc(lastR.categoria):''}</span>`:''}${lastR.punti?`<span>${esc(String(lastR.punti).replace('.',','))} punti FIN</span>`:''}${(lastR.passaggi||[]).length>1?`<span>${lastR.passaggi.map(p=>p.m+' m '+swimT(p.t)).join(' · ')}</span>`:''}<span>${esc(lastR.manifestazione||'')}</span></div><div class="big val" style="font-size:clamp(40px,11vw,56px)">${swimT(lastR.sec)}</div></div>`
+    :`<div class="l">🏁 Risultati</div><div class="word" style="margin-top:12px">Nessuna gara ancora</div><p style="margin:6px 0 0;font-size:14px">Aggiungi i tuoi tempi qui sotto: quando colleghiamo il sito FIN arriveranno da soli.</p>`;
+  const chk=D&&D.risultati_controllo;
+  $('resSrc').innerHTML=`<div class="l">Stagione ${esc(ss||'–')}</div><div style="display:flex;gap:18px;margin-top:10px;flex-wrap:wrap"><div><div class="big val">${inS.length}</div><div class="l">gare</div></div><div><div class="big val">${newPB.filter(r=>season(r.data)===ss).length}</div><div class="l">record personali</div></div><div><div class="big val">${new Set(inS.map(r=>r.manifestazione)).size}</div><div class="l">manifestazioni</div></div></div><div class="foot"><span>${chk?'Sito FIN controllato il '+esc(fmtD(chk)):'Sito FIN non ancora collegato'}</span></div>`;
+  seg('segV',[['25','Vasca 25 m'],['50','Vasca 50 m']],vasca,v=>{vasca=v;selEv=null;renderResults()});
+  $('pbs').innerHTML=keys.map(k=>{const r=pbs[k];return`<button class="pb ${k===selEv?'on':''}" data-k="${esc(k)}"><div class="l">${esc(k)}</div><div class="big">${swimT(r.sec)}</div><div class="m">${esc(fmtD(r.data))} ${pd(r.data).getFullYear()}${r.staffetta?' · in staffetta':''}</div></button>`}).join('')||'<p class="l">Nessun tempo in questa vasca</p>';
+  $('pbs').onclick=e=>{const b=e.target.closest('.pb');if(b){selEv=b.dataset.k;renderResults()}};
+  const H=V.filter(r=>evKey(r)===selEv).slice().reverse();$('progT').textContent=selEv?`Progressione · ${selEv} · vasca ${vasca} m`:'Progressione';
+  let best=Infinity;const pts=H.map(r=>{const b=r.sec<best;if(b)best=r.sec;return{t:+pd(r.data),y:r.sec,big:b}});
+  line($('progFig'),[{pts,c:'var(--ink)',dots:true}],{x0:pts.length?pts[0].t-864e5*20:Date.now()-3e10,x1:pts.length?Math.max(pts[pts.length-1].t+864e5*20,Date.now()):Date.now(),invert:true,fmt:swimT,years:true});
+  $('resTab').innerHTML=R.length?R.map(r=>`<div class="srow"><div><div>${esc(r.distanza)} ${esc(r.stile)} <span class="l" style="display:inline">· ${esc(r.vasca)} m</span>${newPB.includes(r)?' <span class="chip">PB</span>':''}</div><div class="m">${esc(fmtD(r.data))} ${pd(r.data).getFullYear()} · ${esc(r.manifestazione||'')}</div><div class="m">${r.posizione?esc(r.posizione)+'° '+(r.partecipanti_categoria?'su '+esc(r.partecipanti_categoria)+' ':'')+esc(r.categoria||''):''}${r.punti?' · '+Math.round(r.punti)+' punti':''}${r.src==='manuale'?` · <button class="del" data-id="${esc(r.id)}">Elimina</button>`:''}</div></div><span class="big">${swimT(r.sec)}</span></div>`).join(''):'<p class="l">Nessuna gara</p>';
+}
+$('resTab').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;MAN=MAN.filter(r=>String(r.id)!==b.dataset.id);store.set('risultati_manuali',MAN);renderResults()});
+$('addForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),sec=parseT(f.get('tempo'));
+  if(!sec){$('addMsg').textContent='Tempo non valido: scrivi es. 1\'05.32 o 32.10';return}
+  MAN.push({id:Date.now(),data:f.get('data'),vasca:f.get('vasca'),distanza:f.get('dist'),stile:f.get('stile'),tempo_s:sec,posizione:f.get('pos')||null,manifestazione:f.get('gara')||''});
+  store.set('risultati_manuali',MAN);vasca=f.get('vasca');selEv=`${f.get('dist')} ${f.get('stile')}`;e.target.reset();$('addMsg').textContent='Salvato ✔';renderResults()});
+
+/* ---------- dati di esempio ---------- */
+function demoData(){
+  let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;const g={},att={},today=new Date();let ac=320,cr=300;
+  for(let i=150;i>=0;i--){const d=addD(today,-i),k=iso(d),hrv=Math.round(58+8*Math.sin(i/9)+R()*8-4);ac+=R()*60-28;cr+=(ac-cr)*.06;const pr=Math.round(45+R()*50);
+    g[k]={hrv_notte:hrv,hrv_stato:hrv<52?'UNBALANCED':'BALANCED',hrv_base_min:52,hrv_base_max:68,fc_riposo:Math.round(49+R()*5),sonno_s:Math.round((6.4+R()*1.6)*3600),sonno_profondo_s:Math.round((1+R()*.6)*3600),sonno_leggero_s:Math.round((3.6+R()*.8)*3600),sonno_rem_s:Math.round((1.4+R()*.5)*3600),sonno_sveglio_s:Math.round(R()*1500),sonno_punteggio:Math.round(68+R()*25),bb_max:Math.round(70+R()*28),bb_min:Math.round(8+R()*22),bb_caricata:Math.round(50+R()*30),bb_consumata:Math.round(40+R()*40),stress_medio:Math.round(18+R()*30),prontezza:pr,prontezza_livello:pr>=75?'HIGH':pr>=50?'MODERATE':'LOW',recupero_ore:Math.round(R()*20),stato_allenamento:'MAINTAINING_1',carico_acuto:Math.round(ac),carico_cronico:Math.round(cr),carico_aerobico_basso:420,carico_aerobico_alto:380,carico_anaerobico:95,bilancio_carico:'AEROBIC_HIGH_SHORTAGE',vo2max:52};
+    if([1,3,5].includes(d.getDay())){const id=900000+i,sets=[];let tot=0,tm=0;
+      const plan=[[400,'FREESTYLE',.92],[0],[200,'DRILL',.8],[0],...Array.from({length:6},()=>[100,R()>.5?'FREESTYLE':'BACKSTROKE',1.12]),[0],[400,'IM',.95],[0],[200,'BREASTSTROKE',.78],[0],[R()>.5?400:800,'FREESTYLE',.98]];
+      for(const[dist,st,sp]of plan){if(!dist){sets.push({distance:0,duration:20+Math.round(R()*25)});continue}
+        const n=dist/25,ls=[];let t=0;for(let j=0;j<n;j++){const s=st==='IM'?['BUTTERFLY','BACKSTROKE','BREASTSTROKE','FREESTYLE'][Math.floor(j/(n/4))]:st;const du=25/(sp*(1.05+(150-i)*.0004)+R()*.08);ls.push({swimStroke:s,duration:+du.toFixed(1),totalNumberOfStrokes:Math.round(15+R()*4),averageSwolf:Math.round(du+16)});t+=du}
+        sets.push({distance:dist,duration:+t.toFixed(1),swimStroke:st,averageHR:Math.round(128+R()*25),vasche:ls});tot+=dist;tm+=t}
+      att[id]={id,nome:'Nuoto in piscina',tipo:'lap_swimming',inizio:`${k} 19:15:00`,distanza_m:tot,durata_s:Math.round(tm+300),durata_movimento_s:Math.round(tm),fc_media:Math.round(134+R()*10),swolf:+(38+R()*3).toFixed(1),bracciate_vasca:+(16+R()*2).toFixed(1),frequenza_bracciata:Math.round(30+R()*4),te_aerobico:+(2.6+R()*1.2).toFixed(1),carico:Math.round(70+R()*50),nuoto:true,vasca_m:25,zone_fc_s:[300,900,1500,600,120].map(v=>Math.round(v*(.7+R()*.6))),frazioni:sets}}
+    if(d.getDay()===0&&R()>.5)att[800000+i]={id:800000+i,nome:'Corsa leggera',tipo:'running',inizio:`${k} 09:00:00`,distanza_m:6000,durata_s:2050,fc_media:142}}
+  const ris=[],ev=[['50','Stile Libero',29.8],['100','Stile Libero',66.5],['200','Stile Libero',148],['50','Dorso',35.2],['100','Misti',78.4],['50','Rana',38.9]];
+  const meets=[['2025-01-19','Trofeo Città di Bassano','25'],['2025-03-09','Regionali Master Veneto','25'],['2025-06-14','Trofeo estivo Padova','50'],['2025-11-23','Trofeo Master Treviso','25'],['2026-02-15','Regionali Master Veneto','25'],['2026-06-20','Meeting Master Verona','50'],['2026-11-29','Trofeo Master Vicenza','25']];
+  meets.forEach(([dt,nm,vs],mi)=>ev.forEach(([di,st,b],ei)=>{if((mi+ei)%3===0)return;ris.push({data:dt,manifestazione:nm,vasca:vs,distanza:di,stile:st,tempo_s:+(b*(vs==='50'?1.03:1)*(1-mi*.006)+R()*1.2).toFixed(2),posizione:1+Math.floor(R()*8),categoria:'M35'})}));
+  return{versione:1,aggiornato:new Date().toISOString(),giorni:g,attivita:att,css:[{data:iso(today),mps:1.16}],risultati:ris,risultati_controllo:iso(addD(today,-3))};
+}
+
+/* ---------- avvio ---------- */
+Promise.all([store.get('dati'),store.get('risultati_manuali')]).then(([o,m])=>{MAN=m||[];const t=location.hash.slice(1);if(TITLES[t])tab=t;if(o)load(o,false);else show(tab)});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
