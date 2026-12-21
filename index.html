@@ -61,6 +61,7 @@ html[data-dir=back]::view-transition-old(root){animation-name:vtOutR}html[data-d
 .tog{display:flex;padding:3px;gap:2px;border-radius:22px;flex:none}.tog button{width:38px;height:38px;border-radius:18px;display:grid;place-items:center;color:var(--mute)}
 .tog button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dscroll{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px;scroll-padding:0 16px;gap:32px}.dscroll::-webkit-scrollbar{display:none}.dscroll>.days{flex:0 0 100%;scroll-snap-align:start}
 .day{padding:8px 0;border-radius:20px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:16px;font-weight:500}
 .day small{font-size:11px;color:var(--mute);font-weight:400}.day i{display:flex;gap:2px;height:6px}.day i b{width:6px;height:6px;border-radius:3px}
 .day.on{background:var(--acc);color:var(--accInk);border-color:transparent}.day.on small{color:var(--accInk);opacity:.75}
@@ -152,7 +153,7 @@ const swimsOn=k=>swims().filter(a=>String(a.inizio).slice(0,10)===k);
 const pace100=a=>{const t=a.durata_movimento_s||a.durata_s;return a.distanza_m?t/a.distanza_m*100:null};
 function lastVal(k,upto){const ks=days().filter(d=>!upto||d<=upto);for(let i=ks.length-1;i>=0;i--){const v=G(ks[i])[k];if(v!=null)return v}return null}
 function series(k,n,upto){const ks=days().filter(d=>!upto||d<=upto).slice(-n);return ks.map(d=>G(d)[k]??null)}
-function lengthsOf(a){const L=[];for(const f of a.frazioni||[]){const ls=f.vasche||[];if(ls.length){for(const l of ls){const t=pick(l,'duration','movingDuration');if(t)L.push({t,st:pick(l,'swimStroke')||pick(f,'swimStroke'),s:pick(l,'totalNumberOfStrokes'),sw:pick(l,'averageSwolf','averageSWOLF')})}}else if(pick(f,'distance')>0){const n=Math.max(1,Math.round(f.distance/(a.vasca_m||25)));const t=pick(f,'duration','movingDuration')/n;for(let i=0;i<n;i++)L.push({t,st:pick(f,'swimStroke')})}}return L}
+function lengthsOf(a){const L=[];for(const f of a.frazioni||[]){if(!(pick(f,'distance')>0))continue;const ls=(f.vasche||[]).filter(l=>pick(l,'swimStroke')||pick(l,'totalNumberOfStrokes'));if(ls.length){for(const [li,l] of ls.entries()){const t=pick(l,'duration','movingDuration');if(t)L.push({t,st:pick(l,'swimStroke')||pick(f,'swimStroke'),s:pick(l,'totalNumberOfStrokes'),sw:pick(l,'averageSwolf','averageSWOLF'),first:li===0})}}else if(pick(f,'distance')>0){const n=Math.max(1,Math.round(f.distance/(a.vasca_m||25)));const t=pick(f,'duration','movingDuration')/n;for(let i=0;i<n;i++)L.push({t,st:pick(f,'swimStroke')})}}return L}
 const STROKE={FREESTYLE:'stile libero',BACKSTROKE:'dorso',BREASTSTROKE:'rana',BUTTERFLY:'farfalla',IM:'misti',MIXED:'misti',DRILL:'esercizi'};
 const strokeIt=s=>STROKE[String(s||'').toUpperCase()]||(s?String(s).toLowerCase():'');
 const results=()=>{const R=[...(D.risultati||[]).map(r=>({...r,src:'FIN'})),...MAN.map(r=>({...r,src:'manuale'}))].map(r=>({...r,sec:r.tempo_s??parseT(r.tempo)})).filter(r=>r.sec);return R.sort((a,b)=>String(b.data).localeCompare(String(a.data)))};
@@ -212,7 +213,9 @@ const demoNote=()=>DEMO?`<div class="pill" style="align-self:flex-start">Dati di
 /* ================= HOME ================= */
 function vHome(){
  const ks=days();const today=iso(new Date());const sel=ui.day&&D.giorni[ui.day]?ui.day:ks[ks.length-1];ui.day=sel;const g=G(sel);
- const mon=monday(pd(sel));const strip=[0,1,2,3,4,5,6].map(i=>{const d=addD(mon,i),k=iso(d),gg=G(k),sw=swimsOn(k).length,on=k===sel,fut=k>today;return`<button class="day glass tap ${on?'on':''}" data-act="day" data-v="${k}" ${fut?'disabled style="opacity:.45"':''} aria-label="${GIORNI[d.getDay()]} ${d.getDate()}"><small>${'DLMMGVS'[d.getDay()]}</small>${d.getDate()}<i>${gg.prontezza!=null?`<b style="background:${on?'var(--accInk)':gg.prontezza>=75?'var(--lime)':'var(--hot)'}"></b>`:''}${sw?`<b style="background:${on?'var(--accInk)':'var(--peri)'}"></b>`:''}</i></button>`}).join('');
+ const mon=monday(pd(sel)),w0=monday(pd(ks[0])),wN=monday(new Date()),nW=Math.round((wN-w0)/6048e5)+1,wSel=Math.round((mon-w0)/6048e5);
+ const dayBtn=d=>{const k=iso(d),gg=G(k),sw=swimsOn(k).length,on=k===sel,off=k>today||!D.giorni[k];return`<button class="day glass tap ${on?'on':''}" data-act="day" data-v="${k}" ${off?'disabled style="opacity:.45"':''} aria-label="${GIORNI[d.getDay()]} ${d.getDate()} ${MESI[d.getMonth()]}"><small>${'DLMMGVS'[d.getDay()]}</small>${d.getDate()}<i>${gg.prontezza!=null?`<b style="background:${on?'var(--accInk)':gg.prontezza>=75?'var(--lime)':'var(--hot)'}"></b>`:''}${sw?`<b style="background:${on?'var(--accInk)':'var(--peri)'}"></b>`:''}</i></button>`};
+ const strip=Array.from({length:nW},(_,w)=>{const m=addD(w0,7*w);return`<div class="days" role="group" aria-label="Settimana dal ${m.getDate()} ${MESI[m.getMonth()]}">${[0,1,2,3,4,5,6].map(i=>dayBtn(addD(m,i))).join('')}</div>`}).join('');
  const up=D.aggiornato?new Date(D.aggiornato):null;const dd=pd(sel);
  const hrv=series('hrv_notte',14,sel),slp=series('sonno_s',7,sel).map(v=>v&&v/3600),rhr=series('fc_riposo',7,sel);
  // salute + corpo
@@ -225,7 +228,7 @@ function vHome(){
  <header class="hd enter"><div><div class="l" id="sync">${up?`Sincronizzato ${fmtD(iso(up))} alle ${up.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`:''}</div><h1>${saluto()}, Giuseppe</h1></div>
  <div style="display:flex;gap:6px"><button class="ib glass tap" data-act="load" aria-label="Carica i dati">${ICON.up}</button><div class="tog glass" role="group" aria-label="Tema"><button data-act="theme" data-v="light" aria-pressed="${document.documentElement.dataset.theme==='light'}" aria-label="Tema chiaro">${ICON.sun}</button><button data-act="theme" data-v="dark" aria-pressed="${document.documentElement.dataset.theme==='dark'}" aria-label="Tema scuro">${ICON.moon}</button></div></div></header>
  ${demoNote()}
- <div class="days enter">${strip}</div>
+ <div class="dscroll enter" id="dstrip" data-i="${wSel}">${strip}</div>
  <button class="tap enter" data-go="prontezza" aria-label="Apri la prontezza">${gauge(g.prontezza??null,240,('PRONTEZZA'+(g.prontezza_livello?' · '+(LEVEL[g.prontezza_livello]||'').toUpperCase():'')),'vt-ready')}<div style="text-align:center;margin-top:-6px;font-weight:300">${advice(g.prontezza)}</div></button>
  <div class="stats enter">${stat('HRV',g.hrv_notte,'ms',spark(hrv,'var(--peri)'))}${stat('Sonno',g.sonno_s?hm2(g.sonno_s):null,g.sonno_punteggio??'',spark(slp,'var(--acc)'))}${stat('FC riposo',g.fc_riposo,'bpm',spark(rhr,'var(--hot)'))}</div>
  <div class="row enter">
@@ -334,7 +337,7 @@ function vNuoto(){const days=ui.np;const end=new Date();end.setHours(0,0,0,0);co
  const recs=[];const fastS=inR.filter(a=>a.distanza_m>=1000&&pace100(a)).sort((a,b)=>pace100(a)-pace100(b))[0];if(fastS)recs.push(['Passo più veloce',mmss(pace100(fastS))+' /100',fastS]);
  const bs=inR.filter(a=>a.swolf).sort((a,b)=>a.swolf-b.swolf)[0];if(bs)recs.push(['SWOLF migliore',r1(bs.swolf),bs]);
  const lg=[...inR].sort((a,b)=>b.distanza_m-a.distanza_m)[0];if(lg)recs.push(['Sessione più lunga',nfg(lg.distanza_m)+' m',lg]);
- let fl=null;for(const a of inR)for(const l of lengthsOf(a))if(String(l.st||'').toUpperCase()==='FREESTYLE'&&(!fl||l.t<fl.t))fl={t:l.t,a};if(fl)recs.push(['Vasca più veloce · SL',fl.t.toFixed(1).replace('.',',')+' s',fl.a]);
+ let b4=null;for(const a of inR)for(const f of a.frazioni||[]){if(!(pick(f,'distance')>=400)||String(pick(f,'swimStroke')||'').toUpperCase()!=='FREESTYLE')continue;const ls=(f.vasche||[]).map(l=>pick(l,'duration')).filter(Boolean).slice(1).filter(t=>t>=15&&t<45);if(ls.length<8)continue;const pc=avg(ls)*100/(a.vasca_m||25);if(!b4||pc<b4.p)b4={p:pc,a}}if(b4)recs.push(['Miglior ripetuta da 400',mmss(b4.p)+' /100',b4.a]);
  const recH=recs.length?`<span class="h enter">Record in allenamento · ${PER.find(p=>p[0]===days)[1]}</span><div class="grid2 enter">${recs.map(([n,v,a])=>`<button class="glass tap" data-act="nopen" data-v="${esc(a.id)}"><div class="l">${n}</div><div class="v" style="font-size:20px">${v}</div><div class="l" style="font-size:10px">${fmtD(String(a.inizio).slice(0,10))}</div></button>`).join('')}</div>`:'';
  // sessioni
  const sorts=[['recent','Recenti'],['long','Più lunghe'],['fast','Più veloci'],['swolf','SWOLF']];const sorter={recent:(a,b)=>String(b.inizio).localeCompare(String(a.inizio)),long:(a,b)=>b.distanza_m-a.distanza_m,fast:(a,b)=>(pace100(a)||1e9)-(pace100(b)||1e9),swolf:(a,b)=>(a.swolf||1e9)-(b.swolf||1e9)}[ui.nsort];
@@ -443,8 +446,9 @@ function vCorpo(){const C=(D.corpo||[]).filter(c=>c.peso_kg);
 
 /* ================= render ================= */
 function render(){const app=$('#app');if(!D){app.innerHTML=`<div class="stack" style="padding-top:20vh"><div class="glass empty enter"><div style="font-size:26px;font-weight:300;margin-bottom:8px">My Performance</div><p class="l">Carica il file <b>garmin_data.json</b> da iCloud Drive → Garmin.<br>Resta sul telefono: l'app non lo invia da nessuna parte.</p><div class="row" style="margin-top:14px"><button class="btn tap" data-act="load">Carica i dati</button><button class="glass tap" data-act="demo" style="border-radius:22px;min-height:44px">Prova la demo</button></div></div></div>`;return}
- const name=cur.split('/')[0];app.innerHTML=({home:vHome,nuoto:vNuoto,sessione:vSessione,gare:vGare,prontezza:vProntezza,salute:vSalute,corpo:vCorpo}[name]||vHome)()}
-function loadData(o,demo){if(!o||!o.giorni){toast('File non riconosciuto');return}D=o;DEMO=demo;ui.day=null;ui.swim=null;if(!demo)store.set('dati',o);render()}
+ const name=cur.split('/')[0];app.innerHTML=({home:vHome,nuoto:vNuoto,sessione:vSessione,gare:vGare,prontezza:vProntezza,salute:vSalute,corpo:vCorpo}[name]||vHome)();const ds=document.getElementById('dstrip');if(ds){const pg=ds.children[+ds.dataset.i];if(pg)ds.scrollLeft=pg.offsetLeft-16}}
+function normD(o){for(const x of Object.values(o.attivita||{})){if(!x.nuoto)continue;if(x.vasca_m>100)x.vasca_m=Math.round(x.vasca_m)/100;if(!x.distanza_bracciata&&x.vasca_m&&x.bracciate_vasca)x.distanza_bracciata=Math.round(x.vasca_m/x.bracciate_vasca*100)/100}return o}
+function loadData(o,demo){if(!o||!o.giorni){toast('File non riconosciuto');return}D=normD(o);DEMO=demo;ui.day=null;ui.swim=null;if(!demo)store.set('dati',o);render()}
 
 /* ================= dati di esempio ================= */
 function demoData(){let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;const g={},att={},today=new Date();today.setHours(0,0,0,0);let ac=320,cr=300;
@@ -468,7 +472,7 @@ function demoData(){let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/21474
  return{versione:1,aggiornato:new Date().toISOString(),css:[{data:iso(addD(today,-70)),mps:1.15},{data:iso(addD(today,-6)),mps:1.19}],giorni:g,attivita:att,risultati:ris,risultati_controllo:iso(addD(today,-3)),eta_fitness:{chronologicalAge:36,fitnessAge:31,achievableFitnessAge:29,previousFitnessAge:32},corpo,prossime_gare:[]}}
 
 /* ================= avvio ================= */
-Promise.all([store.get('dati'),store.get('risultati_manuali')]).then(([o,m])=>{MAN=m||[];cur=location.hash.slice(1)||'home';if(o){D=o}render()});
+Promise.all([store.get('dati'),store.get('risultati_manuali')]).then(([o,m])=>{MAN=m||[];cur=location.hash.slice(1)||'home';if(o){D=normD(o)}render()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
