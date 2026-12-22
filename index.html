@@ -207,7 +207,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
  if(act==='caledit'){ui.calForm=a.dataset.v}
  if(act==='calcancel'){ui.calForm=null}
  if(act==='caldel'){CAL=CAL.filter(r=>String(r.id)!==a.dataset.v);store.set('calendario',CAL);ui.calForm=null;ui.wk=null}
- if(act==='ghost'){if(!matchMedia('(prefers-reduced-motion: reduce)').matches)playGhost();return}
+ if(act==='ghost'){playGhost();return}
  if(act==='nopen'){ui.swim=a.dataset.v;ui.len=null;go('sessione');return}
  if(act==='del'){MAN=MAN.filter(r=>String(r.id)!==a.dataset.v);store.set('risultati_manuali',MAN)}
  render()});
